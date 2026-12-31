@@ -1,0 +1,27 @@
+{
+  "name": "remember-me",
+  "version": "1.0.0",
+  "description": "A local-first memory agent powered by Omega Memory: remembers across chats, updates changed facts, and forgets on request.",
+  "private": true,
+  "type": "module",
+  "main": "dist/src/agent.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test dist/test/*.test.js",
+    "start": "pnpm build && node dist/src/server.js",
+    "chat": "pnpm build && node dist/src/cli.js",
+    "eval": "pnpm build && node dist/scripts/eval.js",
+    "dev": "pnpm build && node dist/src/server.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@future-agi/omega-memory": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "license": "MIT"
+}

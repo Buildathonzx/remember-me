@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Remember Me — a local-first memory agent powered by Omega Memory. Remembers across conversations, updates changed facts, and forgets on request."
+    />
+    <title>Remember Me · persistent memory agent</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+              <rect x="3" y="3" width="26" height="26" rx="8" stroke="currentColor" stroke-width="2" />
+              <path d="M10 16.5c2.2-5 4.2-5 6 0s3.8 5 6 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="16" cy="8.5" r="1.6" fill="currentColor" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">Remember Me</span>
+            <span class="brand-sub">persistent memory agent · Omega Memory</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="session-pill" id="sessionPill" title="Memory persists across conversations">new chat</span>
+          <button class="btn btn-ghost memory-toggle" id="memoryToggle" type="button" aria-controls="memoryPane" aria-expanded="false">
+            Memory
+            <span class="count-badge" id="memoryCountTop">0</span>
+          </button>
+          <button class="btn btn-primary" id="newChatBtn" type="button">New conversation</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="chat-pane" aria-label="Conversation">
+          <div class="conversation-scroll" id="conversationScroll">
+            <div class="conversation" id="conversation" aria-live="polite"></div>
+            <div class="empty-state" id="emptyState">
+              <div class="hero-kicker">Track 02 · Best agent that remembers</div>
+              <h1>It remembers what matters.</h1>
+              <p class="hero-copy">
+                Tell me a few facts in one conversation. Open a new conversation and ask again. I update
+                facts when they change, forget them on request, and never invent what I wasn't told.
+              </p>
+              <div class="steps">
+                <div class="step">
+                  <span class="step-num">1</span>
+                  <div>
+                    <strong>Share facts</strong>
+                    <p>Introduce yourself, your location, allergies, preferences, pets, or notes.</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <span class="step-num">2</span>
+                  <div>
+                    <strong>Start a new chat</strong>
+                    <p>Memory persists — ask me something you told me before.</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <span class="step-num">3</span>
+                  <div>
+                    <strong>Update or forget</strong>
+                    <p>Say "I moved to Berlin" or "Forget my name" and I'll keep it exact.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="prompt-block">
+                <span class="prompt-label">Try a conversation</span>
+                <div class="prompt-chips">
+                  <button type="button" class="prompt-chip" data-prompt="Hi, I'm Mira. I live in Lisbon, I'm allergic to peanuts, and my favorite color is blue.">
+                    “Hi, I'm Mira. I live in Lisbon, I'm allergic to peanuts, and my favorite color is blue.”
+                  </button>
+                  <button type="button" class="prompt-chip" data-prompt="Where do I live and what am I allergic to?">
+                    “Where do I live and what am I allergic to?”
+                  </button>
+                  <button type="button" class="prompt-chip" data-prompt="I moved to Berlin and I'm no longer allergic to peanuts.">
+                    “I moved to Berlin and I'm no longer allergic to peanuts.”
+                  </button>
+                  <button type="button" class="prompt-chip" data-prompt="Forget my favorite color.">
+                    “Forget my favorite color.”
+                  </button>
+                </div>
+                <p class="prompt-tip">Tip: click <em>New conversation</em> after telling me something to prove memory persists.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+
+          <form class="composer" id="composer" autocomplete="off">
+            <div class="composer-box">
+              <textarea
+                id="messageInput"
+                name="message"
+                rows="1"
+                maxlength="4000"
+                placeholder="Tell me something to remember, or ask what I remember…"
+                aria-label="Message"
+              ></textarea>
+              <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                  <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="composer-hint">
+              <span><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line</span>
+              <span id="statusText">local · encrypted at rest</span>
+            </div>
+          </form>
+        </section>
+
+        <aside class="memory-pane" id="memoryPane" aria-label="Memory">
+          <div class="memory-head">
+            <div>
+              <h2>Memory</h2>
+              <p class="memory-sub">Encrypted local store · Omega Memory</p>
+            </div>
+            <button class="icon-btn memory-close" id="memoryClose" type="button" aria-label="Close memory panel">×</button>
+          </div>
+          <div class="memory-toolbar">
+            <span class="memory-count"><strong id="memoryCount">0</strong> facts remembered</span>
+            <button class="btn btn-danger-ghost" id="forgetAllBtn" type="button">Forget everything</button>
+          </div>
+          <ul class="memory-list" id="memoryList"></ul>
+          <div class="memory-empty" id="memoryEmpty">
+            <div class="memory-empty-mark" aria-hidden="true">∅</div>
+            <p>Nothing remembered yet.</p>
+            <span>Start by introducing yourself — facts will appear here as they're stored.</span>
+          </div>
+          <div class="memory-foot">
+            <span>Write gate blocks secrets</span>
+            <span class="dot" aria-hidden="true">·</span>
+            <span>Delete on request</span>
+          </div>
+        </aside>
+      </main>
+      <div class="backdrop" id="backdrop" hidden></div>
+    </div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
